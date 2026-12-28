@@ -26,5 +26,6 @@ Any static host can serve the build output. The host must provide:
 - HTTPS, and a redirect from `www` to the main domain
 - `index.html` for directories, and a 404 for missing paths
 - the headers `X-Content-Type-Options: nosniff` and `X-Frame-Options: DENY`
+- for the browser demo, the latest published console release under `/try-assets/guest/`: `manifest.json` and the ISO, kernel and initramfs it names, with range requests for the ISO
 
 For another address, build with `hugo --minify --baseURL <url>`. Downloads and packages are served from `download.maquilinux.org` and `repo.maquilinux.org`, separately from this site.

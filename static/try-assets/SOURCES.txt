@@ -1,0 +1,25 @@
+Browser emulator and BIOS
+v86_64 source: https://github.com/portlandhodl/v86_64/tree/7f56102f19054d2fba042870647fd6cc0f7ea2f7
+The emulator is BSD-2-Clause; LICENSE.v86_64 is the pinned notice. LICENSE.v86-mit preserves the separate QEMU floppy-emulator MIT notice in the same source tree.
+The bundled SeaBIOS and VGA BIOS are from that pinned tree's bios directory. Its bios/fetch-and-build-seabios.sh pins SeaBIOS rel-1.16.2; COPYING.LESSER is the source tree's LGPL-3.0 notice.
+
+Terminal
+xterm.js 6.0.0 source: https://github.com/xtermjs/xterm.js/tree/6.0.0
+MIT notice: LICENSE.xterm.
+
+Maqui guest
+The demo boots the latest published console release. /try-assets/guest/manifest.json names its version and the ISO, kernel and initramfs in use. The website package contains none of these three files.
+
+Each release has its own build evidence, which records the Maqui source revision and package profile:
+https://download.maquilinux.org/iso/history/maquilinux-<version>-live-console-x86_64.iso.evidence.json
+The ISO checksum is in the matching .iso.sha256 file in the same directory. At the recorded revision of https://github.com/glats/maquilinux, the kernel recipe, the initramfs generator recipe and the ISO build steps are part of the source tree. The installed packages and their source RPM names are listed in the RPM database inside the ISO.
+
+Kernel
+The Linux kernel is GPL-2.0-only. COPYING.kernel and LICENSE.kernel preserve the upstream kernel notice and GPL-2.0 text; LICENSE.kernel-syscall-note is the upstream exception notice.
+
+Redistribution gate
+Complete license and corresponding-source closure for the guest kernel and initramfs is unverified and must be resolved before public release. These notices and links alone do not establish compliance. Each new published release needs the same check.
+
+Last review, 2026-12-28, release 26.4 (ISO SHA-256 2d5cf93d53f1499dc8f66a9e29992c5964ad31f1627cb1e610e5ad3321daf050): the ISO lists 92 packages from 89 source RPMs. Only 6 of those filenames were found on the build workstation, and none was found directly under https://repo.maquilinux.org/linux/maquilinux/26.4/SRPMS/. Which packages' files ended up in the initramfs has not been mapped.
+
+Tracked browser asset checksums: SHA256SUMS.

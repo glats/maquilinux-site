@@ -7,7 +7,7 @@
     <p class="lead">{{ .Description }}</p>
     <p class="actions">
       <a class="button" href="{{ $main.url }}">{{ T "download_release" (dict "version" $release.version) }}</a>
-      <a href="{{ "get-started/" | relLangURL }}">{{ T "try" }}</a>
+      <a href="{{ "try/" | relLangURL }}">{{ T "try" }}</a>
     </p>
     <p class="note">{{ T "hero_note" (dict "size" ($main.gigabytes | lang.FormatNumber 1)) }}</p>
   </div>

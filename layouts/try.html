@@ -1,0 +1,26 @@
+{{ define "main" }}
+<article class="wrap prose guide try-page">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <section class="try-demo" id="try-demo" data-assets="{{ "try-assets/" | relURL }}">
+    <div class="try-controls">
+      <button class="button try-control" id="try-control" type="button"
+        data-start="{{ T "try_start" }}"
+        data-cancel="{{ T "try_cancel" }}"
+        data-restart="{{ T "try_restart" }}">{{ T "try_start" }}</button>
+      <p class="try-status" id="try-status" role="status" aria-live="polite"
+        data-loading="{{ T "try_loading" }}"
+        data-downloading="{{ T "try_downloading" }}"
+        data-booting="{{ T "try_booting" }}"
+        data-reading="{{ T "try_reading" }}"
+        data-ready="{{ T "try_ready" }}"
+        data-cancelled="{{ T "try_cancelled" }}"
+        data-failed="{{ T "try_failed" }}">{{ T "try_idle" }}</p>
+    </div>
+    <p class="try-version" id="try-version" hidden></p>
+    <progress class="try-progress" id="try-progress" max="100" aria-label="{{ T "try_progress" }}" hidden></progress>
+    <div class="try-terminal" id="try-terminal" aria-label="{{ T "try_terminal" }}"></div>
+  </section>
+</article>
+<script src="{{ "try-assets/try.js" | relURL }}" defer></script>
+{{ end }}

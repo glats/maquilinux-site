@@ -4,8 +4,8 @@ description: "Explora la consola de Maqui Linux en una máquina virtual dentro d
 layout: try
 ---
 
-Inicia la consola cuando quieras. Se ejecuta localmente en tu navegador; no se envían comandos automáticamente.
+Inicia la consola cuando quieras. Se ejecuta localmente en tu navegador; no se envían comandos automáticamente. Mantén esta pestaña visible durante el arranque: cambiar de pestaña pausa el emulador.
 
-En una prueba anterior en un equipo, llegar al prompt tomó unos 3–4 minutos, transfirió cerca de 71 MB y usó alrededor de 1 GiB de memoria. El rendimiento y el uso de memoria dependen de tu equipo y navegador. Esta demo solo ofrece una consola: no tiene escritorio y la conexión de red de la máquina está desactivada.
+En una prueba en un equipo, llegar al prompt tomó unos 4–5 minutos, transfirió alrededor de 114 MB y usó aproximadamente 1 GiB de memoria. El rendimiento y el uso de memoria dependen de tu equipo y navegador. Esta demo solo ofrece una consola: no tiene escritorio y la conexión de red de la máquina está desactivada.
 
 [Fuentes de software y avisos de licencia](/try-assets/SOURCES.txt)

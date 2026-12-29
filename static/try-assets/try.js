@@ -8,10 +8,16 @@
   const assets = new URL(root.dataset.assets, location.origin).href;
   const guest = new URL("guest/", assets).href;
   const version = document.getElementById("try-version");
+  const ISO_CHUNK_SIZE = 256 * 1024;
+  const bootSteps = { kernel: 0, initramfs: 1, image: 2, services: 3, shell: 4 };
+  const bootCopy = { kernel: "phaseKernel", initramfs: "phaseInitramfs", image: "phaseImage", services: "phaseServices", shell: "phaseShell" };
   let engine;
   let emulator;
   let stopping = Promise.resolve();
   let phase = "idle";
+  let bootStep = "kernel";
+  let serialLine = "";
+  let tabHidden = document.hidden;
   let run = 0;
   let bootStarted = 0;
   let readBytes = 0;
@@ -117,9 +123,27 @@
   }
 
   function updateBootStatus() {
+    if (tabHidden && copy.hidden) {
+      setStatus(copy.hidden, null);
+      return;
+    }
     const elapsed = Math.floor((performance.now() - bootStarted) / 1000);
-    const read = Math.floor(readBytes / (1024 * 1024));
-    setStatus(`${copy.booting} ${elapsed}s · ${read} MB ${copy.reading}`, null);
+    const mib = readBytes / (1024 * 1024);
+    const read = mib < 10 ? mib.toFixed(1) : String(Math.floor(mib));
+    setStatus(`${copy[bootCopy[bootStep]]} · ${elapsed}s · ${read} MB ${copy.reading}`, null);
+  }
+
+  function setBootStep(step) {
+    if (bootSteps[step] <= bootSteps[bootStep]) return;
+    bootStep = step;
+    updateBootStatus();
+  }
+
+  function inspectSerialLine(line) {
+    const plain = line.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "");
+    if (/Unpacking initramfs|Run \/init as init process/.test(plain)) setBootStep("initramfs");
+    if (/OpenRC init version|Starting sysinit runlevel/.test(plain)) setBootStep("services");
+    if (/maquilinux login:|Maqui Linux live\./.test(plain)) setBootStep("shell");
   }
 
   async function start() {
@@ -129,6 +153,8 @@
     emulator = undefined;
     if (previous) stopping = previous.destroy();
     phase = "loading";
+    bootStep = "kernel";
+    serialLine = "";
     readBytes = 0;
     prompt = "";
     terminal.replaceChildren();
@@ -152,7 +178,7 @@
         vga_memory_size: 8 * 1024 * 1024,
         bios: { url: new URL("seabios.bin", assets).href },
         vga_bios: { url: new URL("vgabios.bin", assets).href },
-        cdrom: { url: release.iso.url, async: true, size: release.iso.size },
+        cdrom: { url: release.iso.url, async: true, size: release.iso.size, fixed_chunk_size: ISO_CHUNK_SIZE },
         fdc: { fda: { drive_type: 0 }, fdb: { drive_type: 0 } },
         acpi: true,
         net_device: { type: "none" },
@@ -193,11 +219,19 @@
       machine.add_listener("ide-read-end", (event) => {
         if (id !== run || phase !== "booting") return;
         readBytes += event[1];
+        setBootStep("image");
         updateBootStatus();
       });
       machine.add_listener("serial0-output-byte", (byte) => {
         if (id !== run || phase !== "booting") return;
-        prompt = (prompt + String.fromCharCode(byte)).slice(-128);
+        const ch = String.fromCharCode(byte);
+        prompt = (prompt + ch).slice(-128);
+        if (ch === "\n" || ch === "\r") {
+          if (serialLine) inspectSerialLine(serialLine);
+          serialLine = "";
+        } else if (serialLine.length < 256) {
+          serialLine += ch;
+        }
         const plain = prompt.replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, "").replace(/\r/g, "");
         if (/bash-\d+(\.\d+)*# $/.test(plain)) {
           phase = "ready";
@@ -210,6 +244,11 @@
       fail(id);
     }
   }
+
+  document.addEventListener("visibilitychange", () => {
+    tabHidden = document.hidden;
+    if (phase === "booting") updateBootStatus();
+  });
 
   button.addEventListener("click", () => {
     if (phase === "loading" || phase === "booting") cancel();
